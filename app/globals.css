@@ -1,26 +1,204 @@
 @import "tailwindcss";
+@import "lenis/dist/lenis.css";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Keep the app palette in one place. Shadcn tokens below are aliases. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+
+  --app-primary: #93a9e2;
+  --app-primary-content: #192c5d;
+  --app-primary-light: #bbc9ed;
+  --app-primary-dark: #6b89d7;
+  --app-background: #efeff1;
+  --app-foreground: #ffffff;
+  --app-border: #c6c6c6;
+  --app-text: #262626;
+  --app-text-light: #7c7c7c;
+  --app-text-lighter: #7c7c7c;
+
+  /* shadcn semantic tokens */
+  --background: var(--app-background);
+  --foreground: var(--app-text);
+  --card: var(--app-foreground);
+  --card-foreground: var(--app-text);
+  --popover: var(--app-foreground);
+  --popover-foreground: var(--app-text);
+  --primary: var(--app-primary);
+  --primary-foreground: var(--app-primary-content);
+  --secondary: var(--app-background);
+  --secondary-foreground: var(--app-text);
+  --muted: var(--app-background);
+  --muted-foreground: var(--app-text-light);
+  --accent: var(--app-primary-light);
+  --accent-foreground: var(--app-primary-content);
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --border: var(--app-border);
+  --input: var(--app-border);
+  --ring: var(--app-primary-dark);
+  --radius: 0.625rem;
+  --sidebar: var(--app-foreground);
+  --sidebar-foreground: var(--app-text);
+  --sidebar-primary: var(--app-primary);
+  --sidebar-primary-foreground: var(--app-primary-content);
+  --sidebar-accent: var(--app-primary-light);
+  --sidebar-accent-foreground: var(--app-primary-content);
+  --sidebar-border: var(--app-border);
+  --sidebar-ring: var(--app-primary-dark);
+}
+
+.dark {
+  color-scheme: dark;
+  --app-background: #242424;
+  --app-foreground: #0a0a0c;
+  --app-text: #f5f5f5;
+  --app-border: #444444;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-poppins-sans);
+  --font-sans: var(--font-poppins-sans);
+
+  /* Existing app palette */
+  --color-primary: var(--app-primary);
+  --color-primary-content: var(--app-primary-content);
+  --color-primary-light: var(--app-primary-light);
+  --color-primary-dark: var(--app-primary-dark);
+  --color-background: var(--app-background);
+  --color-foreground: var(--app-foreground);
+  --color-surface: var(--app-foreground);
+  --color-border: var(--app-border);
+  --color-text: var(--app-text);
+  --color-text-light: var(--app-text-light);
+  --color-text-lighter: var(--app-text-lighter);
+
+  /* shadcn palette aliases */
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer components {
+  .site-container {
+    width: 100%;
+    max-width: 1440px;
+    margin-inline: auto;
+    padding-inline: 1.5rem;
+  }
+
+  .site-container-narrow {
+    width: 100%;
+    max-width: 1152px;
+    margin-inline: auto;
+    padding-inline: 1.5rem;
   }
 }
 
+@media (min-width: 768px) {
+  .site-container,
+  .site-container-narrow {
+    padding-inline: 3rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  .site-container,
+  .site-container-narrow {
+    padding-inline: 4rem;
+  }
+}
+
+html {
+  font-family: var(--font-poppins-sans), sans-serif;
+  color: var(--app-text);
+  background-color: var(--app-foreground);
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-poppins-sans), sans-serif;
+  background-color: var(--app-foreground);
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis-smooth [data-lenis-prevent] {
+  scroll-behavior: contain;
+}
+
+.lenis-stopped {
+  overflow: hidden;
+}
+
+.lenis-scrolling iframe {
+  pointer-events: none;
+}
+
+@keyframes progress-fill {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.ai-glow-spill-mask {
+  mask-image: radial-gradient(
+    ellipse 100% 100% at 50% 50%,
+    transparent 50%,
+    black 100%
+  );
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-text;
+  }
+
+  html {
+    @apply font-sans;
+  }
 }
