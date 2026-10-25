@@ -6,18 +6,29 @@ import { useMutation, QueryClient, QueryClientProvider } from "@tanstack/react-q
 import { API } from "../api";
 import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
-import { Eye, EyeClosed, Loader2 } from "lucide-react";
+import { Eye, EyeClosed, Loader2,CheckCircle2,XCircle } from "lucide-react";
 import { useState } from "react";
+import { useToast } from "../hooks/useToast";
+import Toast from "./Toast";
+import { zodResolver } from '@hookform/resolvers/zod';
+
+const passwordSchema = z
+  .string()
+  .min(8, "Password must be at least 8 characters")
+  .regex(/[A-Z]/, "Password must contain an uppercase letter")
+  .regex(/[a-z]/, "Password must contain a lowercase letter")
+  .regex(/[0-9]/, "Password must contain a number")
+  .regex(/[^A-Za-z0-9]/, "Password must contain a special character");
 
 const registerSchema = z.object({
   name: z.string().min(1, "Name is required"),
-  email: z.string().email("Invalid email"),
-  password: z.string().min(6, "Password must be at least 6 characters"),
+  email: z.email("Invalid email"),
+  password: passwordSchema,
 });
 
 const logInSchema = z.object({
-  email: z.string().email("Invalid email"),
-  password: z.string().min(6, "Password must be at least 6 characters"),
+  email: z.email("Invalid email"),
+  password: z.string().min(6, "Password is required"),
 });
 
 type RegisterInput = z.infer<typeof registerSchema>;
@@ -25,12 +36,20 @@ type LogInInput = z.infer<typeof logInSchema>;
 type AuthView = "login" | "register";
 
 function LegacyHomeContent() {
+   const { showToast } = useToast();
   const route = useRouter();
   const [lookPw, setLookPw] = useState(false);
   const [chooseForm, setChooseForm] = useState<AuthView>("login");
 
-  const loginForm = useForm<LogInInput>();
-  const registerForm = useForm<RegisterInput>();
+  const loginForm = useForm<LogInInput>({
+  resolver: zodResolver(logInSchema),
+  mode: "onBlur",
+});
+ const registerForm = useForm<RegisterInput>({
+  resolver: zodResolver(registerSchema),
+  mode: "onBlur",
+   criteriaMode: "all", //// all of the criterias on the registerSchema need to be filled 
+});
 
   const mutationAdd = useMutation({
     mutationFn: async (newUser: RegisterInput) => API.pending_user.create(newUser),
@@ -40,13 +59,43 @@ function LegacyHomeContent() {
 
   const mutationLogIn = useMutation({
     mutationFn: async (user: LogInInput) => API.pending_user.logIn(user),
-    onSuccess: () => route.push("/products"),
-    onError: (error) => console.error("API Error:", error),
-  });
+    onSuccess: () => {
+      // Force a fresh navigation so the newly-set auth cookie is included
+      // and an unauthenticated prefetched /products route is not reused.
+      window.location.replace("/products");
+    },
 
+onError: (error) => {
+  console.error("LOGIN FAILED", error);
+  showToast({
+    kind: "error",
+    message: "Unable to LogIn. Please try again.",
+  });
+},
+  });
+const types = registerForm.formState.errors.password?.types;
+const passwordMessages = types
+  ? Object.values(types).flatMap((message) =>
+      Array.isArray(message) ? message : [message]
+    )
+  : [];
   const isLogin = chooseForm === "login";
 
+
+
+const passwordValue = registerForm.watch('password') ?? '';
+
+  const passwordChecks = [
+    { label: '8+ characters', valid: passwordValue.length >= 8 },
+    { label: 'Uppercase letter', valid: /[A-Z]/.test(passwordValue) },
+    { label: 'Lowercase letter', valid: /[a-z]/.test(passwordValue) },
+    { label: 'Number', valid: /\d/.test(passwordValue) },
+    { label: 'Special symbol', valid: /[@$!%*?&]/.test(passwordValue) },
+  ];
+
+
   return (
+    <>
     <main className="relative flex min-h-[calc(90vh-5rem)] mask-x-from-80% mask-x-to-100%  flex-1 items-center justify-center overflow-hidden bg-foreground px-4 py-0 sm:px-6 lg:px-8">
       <div className="pointer-events-none absolute -left-32 top-1/2 h-96 w-96 -translate-y-1/2 rounded-full bg-primary-light/20 blur-3xl" />
       <div className="pointer-events-none absolute -right-32 bottom-0 h-96 w-96 rounded-full bg-primary-dark/20 blur-3xl" />
@@ -194,7 +243,18 @@ function LegacyHomeContent() {
                   placeholder="At least 6 characters"
                   className="w-full rounded-xl border border-border bg-foreground/70 px-4 py-3 text-sm text-text outline-none transition placeholder:text-text-lighter focus:border-primary-dark focus:ring-4 focus:ring-primary-dark/15 disabled:opacity-60"
                 />
-                {registerForm.formState.errors.password && <p className="text-xs text-red-500">{registerForm.formState.errors.password.message}</p>}
+               
+                <div className="grid grid-cols-2 gap-1 rounded-lg border border-border bg-foreground px-3 py-2 text-xs  sm:grid-cols-2">
+                {passwordChecks.map((rule) => (
+                  <p key={rule.label} className={rule.valid ? 'text-green-300' : 'text-red-300'}>
+                    <span className="mr-1 text-xs sm:text-sm inline-flex align-middle">
+                      {rule.valid ? <CheckCircle2 size={14} /> : <XCircle size={14} />}
+                    </span>
+                    {rule.label}
+                  </p>
+                ))}
+              </div>
+              
               </div>
 
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -236,7 +296,7 @@ function LegacyHomeContent() {
 
               <div className="relative z-10 max-w-sm">
                 <p className="mb-3 text-xs font-semibold uppercase tracking-[0.24em] text-primary-dark">
-                  {isLogin ? "New here?" : "Welcome back"}
+                  {isLogin ? "Welcome back" : "New here?"}
                 </p>
                 <h2 className="text-3xl font-medium tracking-tight text-text sm:text-4xl">
                   {isLogin ? "Good products. Considered simply." : "Your everyday, thoughtfully chosen."}
@@ -252,7 +312,10 @@ function LegacyHomeContent() {
           </motion.aside>
         </div>
       </div>
+      
     </main>
+    <Toast/>
+    </>
   );
 }
 

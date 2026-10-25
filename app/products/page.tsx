@@ -1,6 +1,6 @@
 'use client'
 import {useMemo, useState} from "react";
-import { QueryClient, QueryClientProvider,useQuery } from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider,useQuery, useQueryClient } from "@tanstack/react-query";
 import { PaginatedBlogResponse } from "../api/blogApi";
 import { API } from "../api";
 import { PaginatedProducts } from "../api/productsApi";
@@ -9,7 +9,7 @@ import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useToast } from "../hooks/useToast";
 import Toast from "../components/Toast";
-import { LayoutArrowDown,LayoutArrowRight,ArrowUpAZ,ArrowDownZA,SlidersHorizontal,ArrowRight,SearchAlert,ArrowLeft,ShoppingCart,Search,X,ArrowUp10,ArrowDown10 } from "lucide-react";
+import { LayoutArrowDown,LayoutArrowRight,ArrowUpAZ,ArrowDownZA,SlidersHorizontal,ArrowRight,SearchAlert,ArrowLeft,ShoppingCart,Search,X,ArrowUp10,ArrowDown10, RefreshCcw, Cable, Shirt, Book, Heart } from "lucide-react";
 import { Tooltip } from 'react-tooltip';
 import { motion,AnimatePresence } from "motion/react";
 function parsePriceParam(value: string | null): number | null {
@@ -20,7 +20,7 @@ function parsePriceParam(value: string | null): number | null {
   const price = Number(value);
   return Number.isFinite(price) ? price : null;
 }
-interface ProductDetails {
+export interface ProductDetails {
   id:string;
   name:string;
     description:string;
@@ -31,6 +31,7 @@ interface ProductDetails {
 }
 const Products = () => {
 const { showToast } = useToast();
+const queryClient = useQueryClient();
   const router = useRouter();
 const searchParams = useSearchParams();
 const selectedSearch = searchParams.get("search_query") ?? ""
@@ -40,15 +41,16 @@ const selectedMaxPrice = parsePriceParam(searchParams.get("max_price"));
     const [layoutProducts,setLayoutProducts]=useState('grid') //// default grid layout for the products cards
     const [order, setOrder] = useState<"asc" | "desc">("asc")///// this is to select the order of the sort highest to lowest
     const [sortBy, setSortBy] = useState<"name" | "price">("name") /// this is to select you want the order by the name or the price 
+    const [categoryId,setCategoryId]=useState('')
     const [page,setPage]=useState(1)//// state to change the pages 
     const [selectedProduct,setSelectedProduct]=useState<ProductDetails |null>(null)////state to take the selected product for the add to cart
     const [search, setSearch] = useState(selectedSearch);
     const [minPrice,setMinPrice]=useState<number|null>(() => parsePriceParam(searchParams.get("min_price")))
     const [maxPrice,setMaxPrice]=useState<number|null>(() => parsePriceParam(searchParams.get("max_price")))
      
-    const { data, isLoading, error } = useQuery<PaginatedProducts | null, Error>({
-  queryKey: ['products', page, selectedSearch, sortBy,order, selectedMinPrice, selectedMaxPrice],
-  queryFn: () => API.products.getProducts({ page, limit: 10, search: selectedSearch,sortBy,order,minPrice:selectedMinPrice, maxPrice:selectedMaxPrice }),
+    const { data, isLoading, error } = useQuery<PaginatedProducts, Error>({
+  queryKey: ['products', page, selectedSearch, sortBy,order, selectedMinPrice, selectedMaxPrice,categoryId],
+  queryFn: () => API.products.getProducts({ page, limit: 10, search: selectedSearch,sortBy,order,minPrice:selectedMinPrice, maxPrice:selectedMaxPrice,categoryId }),
   placeholderData: (previousData) => previousData,
   staleTime: 5 * 60 * 1000, // 5 minutes
 gcTime: 30 * 60 * 1000,
@@ -71,7 +73,7 @@ function searchProducts() {
 
   params.set("sort", sortBy);
   params.set("order",order)
-
+  params.set("category",categoryId)
   setPage(1);
   router.push(`/products?${params.toString()}`);
 }
@@ -82,7 +84,9 @@ function selectToBuy (product:any){
 
 
 const productList = useMemo(() => data?.data ?? [], [data]);
+const categoryList = useMemo(() => data?.categories ?? [], [data])
 const productPages = useMemo(() => data?.pagination, [data])
+const userFavorite = useMemo(() => data?.myFavorites, [data])
 const isSingleProduct = productList.length === 1;
 
 const buyNow = (productId: string, quantity: number) => {
@@ -99,6 +103,49 @@ const toggleOrder = () => {
   setOrder((current) => current === "asc" ? "desc" : "asc");
   setPage(page)
 };
+
+function addToFavorites(productId:string) {
+  API.products.addFavorites(productId)
+   .then(response => {
+      console.log('Item added to cart:', response);
+      return queryClient.invalidateQueries({ queryKey: ['products'] });
+    }
+    )
+    .catch(error => {
+      console.error('Error adding item to cart:', error);
+    });
+    const find = productList.find((item)=> item.id === productId)
+    showToast({
+     kind: "create",
+     message: `${find?.name} added to favorites!`,
+    });
+}
+
+function removeFavorites(productId:string) {
+    API.products.removeFavorites(productId).then(response => {
+      console.log('Item added to cart:', response);
+      return queryClient.invalidateQueries({ queryKey: ['favorites'] });
+    }
+    )
+    .catch(error => {
+      console.error('Error adding item to cart:', error);
+    });
+    const find = productList.find((item)=> item.id === productId)
+    showToast({
+     kind: "delete",
+     message: `${find?.name} removed from favorites!`,
+    });
+  }
+
+  function changeFavorite(event: React.MouseEvent<HTMLButtonElement>,productId:string) {
+    event.preventDefault(); 
+    event.stopPropagation()
+    if (favoriteProductIds.has(productId)) {
+      removeFavorites(productId)
+    } else {
+      addToFavorites(productId)
+    }
+  }
 
 const filterOn =
   selectedSearch !== "" ||
@@ -118,6 +165,22 @@ const totalResult = productPages?.total ?? 0
 const currentPage = productPages?.page ?? 0
 const disableNext = totalPages === page
 
+const iconsCategories = {
+  Electronics :{icon:<Cable size={20}/>},
+  Clothing :{icon:<Shirt size={20}/>},
+  Books :{icon:<Book size={20}/>},
+}
+type CategoryKey = keyof typeof iconsCategories;
+const uniqueCategories = Array.from(new Set(categoryList));
+const selectedCategory = uniqueCategories.find((category) => category.id === categoryId);
+const selectedCategoryIcon = selectedCategory
+  ? iconsCategories[selectedCategory.name as CategoryKey]?.icon
+  : null;
+
+const favoriteProductIds = useMemo(
+  () => new Set(userFavorite?.map((favorite) => favorite.productId) ?? []),
+  [userFavorite],
+);
 if (isLoading) {
     return <div>Loading...</div>;
   }
@@ -130,9 +193,9 @@ if (isLoading) {
         <>
         <div className="flex items-center justify-between w-full lg:w-auto">
           <div className="flex flex-col items-start gap-1 w-full lg:w-auto">
-            <div className="flex items-center bg-background text-text w-full lg:w-auto">
+            <div className="flex items-center bg-foreground text-text w-full lg:w-auto">
             <input type="text" value={search} onChange={(e)=>setSearch(e.target.value)} placeholder="Search products..." className="border border-border bg-foreground col-span-4 p-2 m-4 w-full lg:w-[350px] text-text focus:outline-0 focus:border-border/70"/>
-        <button onClick={searchProducts} className="bg-text  text-white p-2 m-4 col-span-4 rounded cursor-pointer hover:bg-text-light transition-all duration-300"><em className="block lg:hidden"><Search /></em><p className="hidden lg:block">Search</p></button>
+        <button disabled={search.trim() ===''} onClick={searchProducts} className="bg-text disabled:opacity-50 disabled:cursor-not-allowed text-foreground p-2 m-4 col-span-4 rounded cursor-pointer hover:bg-text-light transition-all duration-300"><em className="block lg:hidden"><Search /></em><p className="hidden lg:block">Search</p></button>
           <button onClick={()=>setOpenFilter(prev => !prev)} className="cursor-pointer lg:hidden"><SlidersHorizontal /></button>
          <AnimatePresence>
           {openFilter && (
@@ -171,7 +234,7 @@ if (isLoading) {
                   </button>
                 </div>
 
-                <div className="flex-1 space-y-7 px-6 py-6">
+                <div className="flex-1 space-y-8 px-6 py-6">
                   <div>
                     <h3 className="text-sm font-semibold">Price range</h3>
                     <p className="mt-1 text-sm text-text-light">Set the minimum and maximum price.</p>
@@ -200,7 +263,7 @@ if (isLoading) {
                       </label>
                     </div>
                   </div>
-                  <div>
+                  <div className="">
                     <div className="flex items-center justify-between w-full">
                       <button className={`${sortBy === 'name' ? 'text-background bg-text':' bg-background text-text'} rounded-xl border cursor-pointer border-border bg-foreground p-3 text-sm font-medium  transition-colors hover:border-text`} onClick={()=>setSortBy('name')}>Sort by Name</button>
                       <button className={` ${sortBy === 'price' ? 'text-background bg-text':' bg-background text-text'} rounded-xl border cursor-pointer border-border bg-foreground p-3 text-sm font-medium transition-colors hover:border-text`} onClick={()=>setSortBy('price')}> Sort by Price</button>
@@ -215,7 +278,29 @@ if (isLoading) {
                       { sortBy === 'name' ?(order === 'asc' ? <ArrowUpAZ size={19} /> : <ArrowDownZA size={19} />) : (order === 'asc' ? <ArrowUp10 /> :<ArrowDown10 />)}
                     </button>
                   </div>
+                  <div>
+                  <div className="">
+                    <h3 className="text-sm font-semibold">Categories</h3>
+                     <p className="mt-1 text-sm text-text-light">Choose the products based by categories</p>
+                    <div className="relative mt-1.5">
+                      {selectedCategoryIcon && (
+                        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text">
+                          {selectedCategoryIcon}
+                        </span>
+                      )}
+                      <select value={categoryId} onChange={(e)=>setCategoryId(e.target.value)} className={`flex w-full items-center justify-between rounded-xl border border-border bg-foreground p-3 text-sm font-medium text-text transition-colors hover:border-text ${selectedCategoryIcon ? 'pl-10' : ''}`}>
+                        <option className="bg-background text-text" value="">All</option>
+                        {uniqueCategories.map((category) => (
+                          <option className="bg-background text-text" key={category.id} value={category.id}>
+                            {category.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
                 </div>
+                </div>
+                
 
                 <div className="space-y-3 border-t border-border bg-foreground/40 px-6 py-5">
                   <button
@@ -262,20 +347,22 @@ if (isLoading) {
             <Tooltip id="order"/>
            </div>
         </div>
-        <section className={`bg-background text-text min-h-screen ${totalResult === 0 ? 'flex flex-col items-center justify-center': isSingleProduct ? 'flex justify-center items-start' : layoutProducts === 'grid' ? 'grid grid-cols-1 sm:grid-cols-1 justify-items-start md:grid-cols-2 lg:grid-cols-4 items-center justify-center' : 'flex flex-col items-center '} transition-all duration-300`}>
+        <section className={`bg-foreground text-text min-h-screen ${totalResult === 0 ? 'flex flex-col items-center justify-center': isSingleProduct ? 'flex justify-center items-start' : layoutProducts === 'grid' ? 'grid grid-cols-1 sm:grid-cols-1 justify-items-start md:grid-cols-2 lg:grid-cols-4 items-center justify-center' : 'flex flex-col items-center '} transition-all duration-300`}>
            
         {productList.length === 0 ?
          <>
-        <section className="flex flex-col items-center justify-center text-center">
-          <span className="p-2 rounded-lg bg-text"><SearchAlert size={30} className="text-foreground"/></span>
+         <span className=" text-primary-dark opacity-70 text-9xl">404</span>
+        <section className="flex gap-4 flex-col items-center justify-center text-center">
+          
           <h1 className="text-text font-semibold text-4xl mt-4">No products found</h1>
           <p className="text-text-light text-md font-light max-w-md">
             This doesn’t seem to exist in our product catalog yet. Try a different search term or adjust your price filters.
           </p>
+          <button className="text-lg flex items-center gap-2 hover:bg-foreground transition-all duration-300 border border-border font-medium bg-background text-text p-2 rounded-lg cursor-pointer" onClick={resetFilters}><RefreshCcw/> Reset Filters</button>
         </section>
         </> :
         productList.map((product:any)=>(
-          <div key={product.id} className={`overflow-hidden rounded-xl border border-border bg-foreground shadow-sm transition-all duration-300 hover:shadow-md ${isSingleProduct ? 'm-2 w-full max-w-5xl p-4' : layoutProducts === 'grid' ? 'm-2 p-4' : 'm-3 max-w-xl w-full'}`}>
+          <div key={product.id} className={`overflow-hidden rounded-xl border border-border hover:border-primary-dark bg-background shadow-sm transition-all duration-300 hover:shadow-md ${isSingleProduct ? 'm-2 w-full max-w-5xl p-4' : layoutProducts === 'grid' ? 'm-2 p-4' : 'm-3 max-w-xl w-full'}`}>
             <Link href={`/products/${product.id}`} className={layoutProducts === 'grid' ? 'block relative' : 'flex flex-col sm:flex-row sm:items-stretch'}>
               <div className={layoutProducts === 'grid' ? '' : ' p-5 sm:p-6'}>
                 <div className="relative mb-3 aspect-[4/3] mask-b-from-80% mask-b-to-100% w-full overflow-hidden rounded-lg shadow-lg">
@@ -291,9 +378,15 @@ if (isLoading) {
                   <div className="flex flex-col items-start gap-2">
                   <h2 className="text-xl font-bold">{product.name}</h2>
                 <p className=" text-text/75 line-clamp-2 ">{product.description}</p>
-                <span className="text-lg font-bold">${product.price}</span>
+                <div className="flex flex-col items-start gap-1">
+                  <p className="text-text-lighter font-light text-sm uppercase">Price</p>
+                  <span className="text-lg font-bold">${product.price}</span>
                 </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button className="p-2 mt-3 w-fit cursor-pointer" onClick={(event) => changeFavorite(event, product.id)}><Heart fill={favoriteProductIds.has(product.id) ? "currentColor" : "none"}/></button>
                  <button onClick={(event) => { event.preventDefault(); event.stopPropagation(); selectToBuy(product); }} className="pointer-events-auto mt-3 w-fit cursor-pointer rounded-lg bg-text p-2.5 text-background transition-all duration-300 hover:bg-text-light"><ShoppingCart size={20}/></button>
+                </div>
                 </div>
               </div>
               <div className={`flex items-center justify-between ${layoutProducts === 'grid' ? 'mt-4 absolute -top-[7%] -ml-3' : 'border-t border-background/50 shadow-2xl bg-background/50 px-5 py-4 sm:w-56 sm:flex-col sm:items-start sm:justify-center sm:border-l sm:border-t-0 sm:px-6'} `}>

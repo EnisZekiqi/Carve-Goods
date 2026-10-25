@@ -1,13 +1,16 @@
 'use client'
+import { X,CircleAlert } from 'lucide-react';
 import {useToast} from '../hooks/useToast'
+import { AnimatePresence,motion } from 'motion/react';
+
 
 const Toast = () => {
 
     const copy = {
-  create: { title: "Created", bg: "bg-green-500" },
-  edit: { title: "Updated", bg: "bg-blue-500" },
-  delete: { title: "Deleted", bg: "bg-red-500" },
-   error: { title: "Error", bg: "bg-red-800" }
+  create: { title: "Created", bg: "bg-green-500",button:'',icon:'' },
+  edit: { title: "Updated", bg: "bg-blue-500",button:'',icon:'' },
+  delete: { title: "Deleted", bg: "bg-red-500",button:'',icon:'' },
+   error: { title: "Error", bg: "bg-background border border-red-500",button:'bg-red-500',icon:<CircleAlert color='oklch(63.7% 0.237 25.331)' /> }
 };
 
 const { open, kind, message, hideToast } = useToast();
@@ -19,15 +22,25 @@ setTimeout(() => {
     if (open || kind) {
         hideToast()
     }
-}, 2000);
+}, 3200);
 
 
     return ( 
-        <section className={`fixed bottom-4 right-4 ${toastCopy.bg} text-white p-4 rounded shadow-lg`}>
-         <h3>{toastCopy.title}</h3>
-        <p>{message}</p>
-        <button onClick={hideToast}>Close</button>
-        </section>
+        <AnimatePresence mode='wait'>
+            <motion.section
+            initial={{opacity:0,y:-10}}
+            animate={{opacity:1,y:0}}
+            exit={{opacity:0,y:-10}}
+            transition={{duration:0.3,ease:'linear'}}
+            className={`fixed bottom-4 space-y-2 right-4 ${toastCopy.bg} rounded-xl text-text p-4 z-[1000] rounded shadow-lg`}>
+         <div className="flex items-center justify-between w-full">
+            <h3 className='text-xl font-medium tracking-tighter'>{toastCopy.title}</h3>
+          <button onClick={hideToast} className={`${toastCopy.button} rounded-lg text-foreground cursor-pointer`}><X/></button>
+          </div>   
+        <p className='text-base font-light tracking-tighter'>{message}</p>
+       
+        </motion.section>
+        </AnimatePresence>
      );
 }
  

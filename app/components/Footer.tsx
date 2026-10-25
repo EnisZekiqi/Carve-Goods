@@ -45,21 +45,30 @@ async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
 }
 
    return (
-  <footer className={`  ${pathname !== '/' ? 'hidden':'block'} w-full overflow-hidden bg-foreground`}>
-    <div className="site-container grid grid-cols-1 gap-0 justify-items-center md:grid-cols-2">
+  <footer className={`  ${pathname !== '/' ? 'hidden':'block'} w-full overflow-hidden bg-foreground pt-20`}>
+    <div className="px-0 mx-0 lg:!site-container  grid grid-cols-1 gap-0 justify-items-center md:grid-cols-2">
       
       <div className="relative w-full overflow-hidden text-center md:col-span-2">
-        <div className="relative mt-7 flex items-center justify-center pb-4 leading-[1.5] tracking-[-0.2em]">
-                  <motion.h1
-                  initial={{opacity:0}}
-                  animate={{opacity:1}}
-                  transition={{duration:0.3}}
-                    className="relative z-10  text-[4.5rem] max-w-5xl text-start text-balance font-medium text-text sm:text-[8rem] lg:text-[7.5rem]"
-                    
-                  >
-                   Found Something 
-                  </motion.h1>
-                </div>
+        <div className="relative isolate col-span-full h-36 overflow-hidden md:h-44">
+  <motion.div
+  style={{ WebkitTextStroke: "1.5px var(--color-primary-dark)" }}
+  className="pointer-events-none absolute inset-x-0 opacity-60 bottom-[-0.26em] z-0 w-full text-center text-[clamp(3.5rem,16vw,11rem)] font-medium leading-none tracking-[-0.06em] text-transparent"
+>
+  Carve Goods
+</motion.div>
+
+  <motion.div
+    initial={{ opacity: 1, y: 0 }}
+    whileInView={{ opacity: 0, y: "72%" }}
+    transition={{
+      duration: 1,
+      delay: 0.15,
+      ease: [0.22, 1, 0.36, 1],
+    }}
+    viewport={{ once: true, amount: 0.35 }}
+    className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[78%] bg-gradient-to-b from-foreground via-foreground/95 to-transparent blur-[14px]"
+  />
+</div>
                   
         <motion.div
           initial={{ opacity: 1, y: 0 }}
@@ -75,7 +84,7 @@ async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
         
       </div>
 
-      <div className="navigation relative grid grid-cols-3 justify-items-center overflow-hidden p-8 border-t-1 border-r-1 border-border/80 w-full gap-4">
+      <div className="navigation z-20 relative hidden md:grid grid-cols-3 justify-items-center overflow-hidden p-8 border-t-1 border-r-1 border-border/80 w-full gap-4">
         <div className="absolute left-1/5 top-[70%] h-[220px] w-[220px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/20 blur-3xl" />
         <motion.div
         initial={{opacity:0}}
@@ -121,15 +130,27 @@ async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
         transition={{duration:0.35,delay:0.1,ease:'linear'}}
         viewport={{once:true,amount:0.35}}
        className="flex items-center gap-4">
-         <span className="p-1 w-6 h-6 rounded-xl bg-text text-center text-background">*</span>
-         <h1 className="text-lg  text-text">Stay in the loop, gently.</h1>
+        <span className="rounded-full bg-text p-2 text-sm font-light uppercase text-foreground">
+            <svg
+              width="24"
+              height="auto"
+              viewBox="0 0 50 39"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              className="fill-foreground"
+            >
+              <path d="M16.4992 2H37.5808L22.0816 24.9729H1L16.4992 2Z" />
+              <path d="M17.4224 27.102L11.4192 36H33.5008L49 13.0271H32.7024L23.2064 27.102H17.4224Z" />
+            </svg>
+          </span>
+         <h1 className="text-md  text-text uppercase">Carve Goods</h1>
        </motion.div>
        <motion.h1 
        initial={{opacity:0}}
         whileInView={{opacity:1}}
         transition={{duration:0.35,delay:0.14,ease:'linear'}}
         viewport={{once:true,amount:0.35}}
-       className="text-3xl text-text font-medium">Carve Goods Newsletter</motion.h1>
+       className="text-2xl sm:text-3xl text-text font-medium">Write Us In Newsletter</motion.h1>
        <motion.form 
        onSubmit={handleSubmit}
        initial={{opacity:0}}

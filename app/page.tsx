@@ -115,6 +115,11 @@ const faqs = [
     question: 'How do I contact customer support?',
     answer: 'You can contact our support team via email, live chat, or the contact form on our website.',
   },
+  {
+    id: 6,
+    question: 'Do you offer gift cards?',
+    answer: 'Yes, gift cards are available in several amounts and can be redeemed on our website.',
+  },
 ];
 
 export default function Page() {
@@ -140,16 +145,18 @@ const heroCopyOpacity = useTransform(
   [1, 1, 0, 0]
 );
 
-const heroImageY = useTransform(scrollYProgress, [0, 1], [80, -120]);
+const heroImageY = useTransform(scrollYProgress, [0, 0.7], [0, -100]);
 const heroImageScale = useTransform(scrollYProgress, [0, 1], [0.85, 1.15]);
+const outlineProgress = useTransform(
+  scrollYProgress,
+  [0, 0.35,0.5],
+  [1, 0.5,0]
+);
 const heroImageOpacity = useTransform(
   scrollYProgress,
   [0, 0.15, 0.8, 1],
-  [0, 1, 1, 0]
+  [1, 1, 0.2, 0]
 );
-const heroImageY2 = useTransform(scrollYProgress, [0, 0.7], [50, -100]);
-const heroImageScale2 = useTransform(scrollYProgress, [0, 0.7], [0.85, 1]);
-const heroImageRotate2 = useTransform(scrollYProgress, [0, 0.7], [-8, 5]);
 
 const heroImageOpacity2 = useTransform(
   scrollYProgress,
@@ -169,7 +176,8 @@ const time = 5000
   }, [products.length])
 
 
-  const panelY = useTransform(arrivalsProgress, [0, 1], [80, -220]);
+   const panelY = useTransform(arrivalsProgress, [0, 1], [80, -220]);
+
   const example = 'New Arrivals'
   const containerVariant = {
     hidden: { opacity: 1 },
@@ -180,8 +188,9 @@ const time = 5000
   };
 
   const childrenVariant = {
-    hidden: { opacity: 0, y: -60 },
-  visible: { opacity: 1, y:0 },
+    hidden: { opacity: 0 },
+  visible: { opacity: 1 },
+  transition:{duration:0.3,ease:'linear'}
   };
   const goodsLayer = {
   hidden: {
@@ -276,7 +285,7 @@ const time = 5000
         initial={{opacity:0}}
         animate={{opacity:1}}
         transition={{duration:0.3,delay:0.15}}
-        className="mt-8 max-w-md text-lg leading-8 text-text-light">
+        className="mt-8 max-w-md text-base sm:text-lg leading-8 tracking-tighter text-text-light">
           Thoughtful objects for the way you live, made to feel good in the
           everyday.
         </motion.p>
@@ -294,41 +303,107 @@ const time = 5000
         >
           Browse products
         </Link>
-        <p className='text-text-lighter text-xs font-light'>Discover useful products</p>
+        <p className='hidden sm:block text-text-lighter text-xs font-light'>Discover useful products</p>
        </motion.div>
       </motion.div>
 
-      <motion.div
-        style={{
-          y: heroImageY,
-          scale: heroImageScale,
-          opacity: heroImageOpacity,
-        }}
-        className="relative flex items-center justify-center"
-      >
-        <div className="absolute h-[280px] w-[280px] rounded-full bg-primary/30 blur-2xl sm:h-[420px] sm:w-[420px]" />
+        
+<motion.div
+  style={{
+    y: heroImageY,
+    scale: heroImageScale,
+    opacity: heroImageOpacity,
+  }}
+  className="relative isolate flex min-h-[460px] items-center justify-center overflow-visible"
+>
+  {/* Oversized outlined brand mark */}
+  <motion.svg
+    viewBox="0 0 50 39"
+    fill="none"
+    aria-hidden="true"
+    className="pointer-events-none absolute left-[42%] top-1/2 w-[min(125vw,850px)] max-w-none -translate-x-1/2 -translate-y-1/2 text-primary-dark"
+    style={{
+      opacity: 0.4,
+    }}
+  >
+    <motion.path
+      d="M16.4992 2H37.5808L22.0816 24.9729H1L16.4992 2Z"
+      stroke="currentColor"
+      strokeWidth="0.15"
+      style={{ pathLength: outlineProgress }}
+    />
+    <motion.path
+      d="M17.4224 27.102L11.4192 36H33.5008L49 13.0272H32.7024L23.2064 27.102H17.4224Z"
+      stroke="currentColor"
+      strokeWidth="0.15"
+     style={{ pathLength: outlineProgress }}
+    />
+  </motion.svg>
 
-        <img
-          src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=900&q=80"
-          alt="Featured product"
-          className="relative z-10 h-auto w-full max-w-md rounded-3xl object-cover shadow-2xl"
-        />
-      </motion.div>
-      <motion.div
-          style={{
-            y: heroImageY2,
-            scale: heroImageScale2,
-            rotate: heroImageRotate2,
-            opacity: heroImageOpacity2,
+  {/* Subtle atmospheric lighting */}
+  <div
+    aria-hidden="true"
+    className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/15 blur-[100px]"
+  />
+
+  {/* Floating editorial product card */}
+  <motion.div
+    initial={{ opacity: 0, y: 24 }}
+    animate={{ opacity: 1, y: 0 }}
+    transition={{ duration: 0.8, delay: 0.5 }}
+    className="relative z-10 w-64 -translate-x-2 sm:w-72"
+  >
+    <motion.div
+      animate={{ y: [0, -8, 0], rotate: [-1, 0.5, -1] }}
+      transition={{
+        duration: 7,
+        ease: "easeInOut",
+        repeat: Infinity,
+      }}
+      className="relative overflow-hidden rounded-2xl border border-text/10 bg-background/80 p-4 shadow-2xl shadow-black/10 backdrop-blur-xl"
+    >
+      {/* Abstract visual in place of the 3D logo */}
+      <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-xl bg-primary/10">
+        <div className="absolute h-36 w-36 rounded-full bg-primary/20 blur-3xl" />
+
+        <motion.div
+          animate={{ rotate: [0, 8, 0] }}
+          transition={{
+            duration: 10,
+            ease: "easeInOut",
+            repeat: Infinity,
           }}
-          className="absolute right-[-0.5rem] top-[12%] z-20 w-32 rounded-2xl border-8 border-foreground bg-foreground shadow-2xl sm:right-[-1rem] sm:w-44 md:right-[2.5rem] md:w-52"
+          className="relative h-24 w-24 rounded-[28px] border border-text/20 bg-gradient-to-br from-primary/35 via-background/70 to-primary/10 shadow-xl"
         >
-          <img
-            src="https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=900&q=80"
-            alt="Featured camera"
-            className="aspect-[4/5] h-auto w-full rounded-lg object-cover"
-          />
+          <div className="absolute left-4 right-4 top-4 h-px bg-text/30" />
+          <div className="absolute bottom-4 left-4 h-8 w-8 rounded-full border border-text/20" />
+          
         </motion.div>
+      </div>
+
+      <div className="flex items-end justify-between gap-3 pt-4">
+        <div>
+          <p className="text-[10px] uppercase tracking-[0.25em] text-text-light">
+            Carve Goods / 001
+          </p>
+          <p className="mt-1 text-sm font-medium text-text">
+            Everyday objects
+          </p>
+        </div>
+        <span className="text-lg text-primary" aria-hidden="true">
+          ↗
+        </span>
+      </div>
+    </motion.div>
+  </motion.div>
+
+  {/* Small editorial label */}
+  <p className="absolute bottom-8 right-0 hidden text-[10px] uppercase tracking-[0.3em] text-text-light/60 lg:block">
+    Considered by design
+  </p>
+</motion.div>
+
+     
     </div>
 
     <motion.div
@@ -342,28 +417,51 @@ const time = 5000
       <Dissapear/>
           <LoopCards/>
         
-         <section ref={arrivalsRef} className="relative h-[200vh] bg-foreground">
+        <section ref={arrivalsRef} className="relative py-20 h-[calc(200svh_+_7.5rem)] bg-foreground lg:!mx-0 lg:!w-full lg:!max-w-none lg:!px-0">
       
-      {/* 2. Sticky white background container stays pinned for the entire 200vh */}
-       <div className="sticky top-0 flex h-screen w-full items-center justify-center overflow-hidden bg-foreground">
+      {/* Keep the sticky content and overlay on the same small-viewport height. */}
+       <div className="site-container lg:!mx-0 lg:!px-0 sticky top-0 flex h-[100svh] w-full items-center justify-center overflow-hidden bg-foreground">
          <Products />
       </div>
 
       {/* 3. Black card scrolls UP and covers the sticky white section */}
       <motion.div
         style={{ y: panelY }}
-        className="relative z-10 mt-10 flex min-h-screen w-full flex-col items-center overflow-hidden rounded-t-[40px] bg-foreground p-8 border-t border-l border-r   border-border/50 text-text md:p-12"
+        className="relative z-10 mt-30 flex h-[115svh] w-full flex-col items-center overflow-hidden rounded-t-[40px] border-t border-l border-r border-border/50 bg-foreground p-5 text-text md:p-12"
       >
-        <motion.div
-        initial={{scale:1,opacity:1}}
-        whileInView={{scale:[1,0.7,1],opacity:[1,0.7,1]}}
-        transition={{duration:4,ease:'easeInOut',repeat:Infinity}}
-        className="absolute  duration-500 blur-2xl w-44 h-44 bg-primary-dark/40 opacity-50 right-0 top-4"></motion.div>
-        <motion.div
-        initial={{scale:1,opacity:1}}
-        whileInView={{scale:[1,0.7,1],opacity:[1,0.7,1]}}
-        transition={{duration:4,ease:'easeInOut',repeat:Infinity}}
-        className="absolute  blur-2xl w-44 h-44 bg-background opacity-50 left-0 bottom-14"></motion.div>
+      <motion.div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-16 top-8 -z-0 h-56 w-56 rounded-full bg-primary-dark/20 blur-[80px]"
+        animate={{
+          x: [0, -18, 0],
+          y: [0, 22, 0],
+          scale: [1, 1.12, 1],
+          opacity: [0.35, 0.6, 0.35],
+        }}
+        transition={{
+          duration: 11,
+          ease: "easeInOut",
+          repeat: Infinity,
+        }}
+      />
+
+
+      <motion.div
+        aria-hidden="true"
+        className="pointer-events-none absolute -left-20 bottom-8 -z-0 h-64 w-64 rounded-full bg-primary/10 blur-[90px]"
+        animate={{
+          x: [0, 24, 0],
+          y: [0, -16, 0],
+          scale: [1.08, 0.94, 1.08],
+          opacity: [0.2, 0.45, 0.2],
+        }}
+        transition={{
+          duration: 14,
+          ease: "easeInOut",
+          repeat: Infinity,
+          delay: 1.5,
+        }}
+      />
         <motion.div
           className="site-container-narrow flex w-full flex-col items-center"
           variants={containerVariant}
@@ -376,30 +474,50 @@ const time = 5000
                   <span className="text-sm uppercase text-background font-light p-2 rounded-full bg-text">
                  <svg width="24" height="auto" viewBox="0 0 50 39" fill="none" xmlns="http://www.w3.org/2000/svg" className=" fill-foreground"><path d="M16.4992 2H37.5808L22.0816 24.9729H1L16.4992 2Z" stop-color="#000000"></path><path d="M17.4224 27.102L11.4192 36H33.5008L49 13.0271H32.7024L23.2064 27.102H17.4224Z" stop-color="#000000"></path></svg>
                 </span>
-                <p className="text-sm uppercase text-text font-light">Lorem ipsum, dolor sit amet </p>
+                <p className="text-sm uppercase text-text font-light">Carve Goods </p>
                 </div>
-          <motion.h3 variants={childrenVariant} className="mt-3 text-text text-8xl tracking-tighter font-medium text-center ">
+          <motion.h3 variants={childrenVariant} className="mt-4 text-text text-4xl sm:text-7xl lg:text-8xl tracking-tighter font-medium text-center ">
             The <b className='text-primary-dark/70 font-medium'>practical</b> answers.
           </motion.h3>
-          <motion.p variants={childrenVariant} className="mt-4 text-sm text-text-light text-center md:text-md">
-            Premium products designed to simplify your routine and elevate the way you move through the day.
-          </motion.p>
+          <motion.p
+          variants={childrenVariant}
+          className="mt-5 max-w-lg  text-center text-sm leading-4 text-text-light sm:text-base"
+        >
+          Premium products designed to simplify your routine
+          and elevate the way you move through the day.
+        </motion.p>
         </motion.div>
          <div className="mt-8 flex w-full max-w-4xl flex-col gap-4">
            {faqs.map((item)=>(
-             <div key={item.id} onClick={()=>setFaq(faq === item.id ? null : item.id)} 
-             className={`text-text ${faq === item.id ? 'h-30 border-primary-dark/70':' h-15 border-border'} w-full transition-all duration-300 flex cursor-pointer flex-col items-start rounded-lg border bg-foreground p-4 text-xl`}>
-               <h1 className="text-text font-medium">{item.question}</h1>
-             <AnimatePresence>
-               {faq === item.id && 
-               <motion.p 
-               initial={{opacity:0}}
-               animate={{opacity:faq === item.id ? 1 :0}}
-               transition={{duration:0.4}}
-               className="mt-4 text-lg font-light text-text-light">{item.answer}</motion.p>
-               }
-             </AnimatePresence>
-               </div>
+             <motion.div
+            key={item.id}
+            onClick={() => setFaq(faq === item.id ? null : item.id)}
+            className={`relative z-10 w-full cursor-pointer overflow-hidden rounded-xl border p-4 text-text transition-colors duration-300 ${
+              faq === item.id
+                ? "border-primary-dark/50 bg-background/40"
+                : "border-border bg-foreground/70 hover:border-primary-dark/30"
+            }`}
+          >
+            <h3 className="text-base font-medium md:text-lg">
+              {item.question}
+            </h3>
+
+            <AnimatePresence initial={false}>
+              {faq === item.id && (
+                <motion.div
+                  key="answer"
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: "auto", opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.3, ease: "easeInOut" }}
+                >
+                  <p className="pt-3 text-sm font-light leading-7 text-text-light md:text-base">
+                    {item.answer}
+                  </p>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </motion.div>
            ))}
          </div>
       </motion.div>

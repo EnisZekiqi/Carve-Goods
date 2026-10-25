@@ -3,7 +3,7 @@ import { API } from "../api";
 import { useRouter,usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { useState,useEffect } from "react";
-import { Menu, ShoppingCart,ShoppingBag, User, X, Moon, Sun } from "lucide-react";
+import { Menu, ShoppingCart,ShoppingBag, User, X, Moon, Sun,House,ShoppingBasket,Waypoints,TableOfContents, Heart, MenuIcon, LogOut, User2, Slash } from "lucide-react";
 import Link from "next/link";
 import { useTheme } from "../hooks/useTheme";
 
@@ -21,6 +21,7 @@ const Navbar = () => {
     const router = useRouter();
     const pathname = usePathname();
     const [menu,setMenu]=useState(false)
+    const [settings,setSettings]=useState(false)////menu after the user is logged in 
      const [isScrolled, setIsScrolled] = useState(false); ///the state is used when the users scrolls to change value for UI conditional rendering 
     const [cartItems, setCartItems] = useState<CartItem[]>([]);
     const [openCart,setOpenCart]=useState(false)
@@ -51,8 +52,10 @@ useEffect(() => {
         }).catch((error) => {
             console.error("Error logging out:", error);
         });
+        setSettings(false)
     }
 
+    
 function getCart (){
     API.products.getCartItems().then((response) => {
           setCartItems(response.cart ?? []);
@@ -104,15 +107,19 @@ const orderNow = ()=>{
 
     const isHome = pathname === '/';
     const navItems = [
-      { title: 'Home', href: '/' },
-      { title: 'Products', href: '/products' },
-      { title: 'Blogs', href: '/blogs' },
-      { title: 'Profile', href: '/profile' },
+      { title: 'Home', href: '/' ,icon:<House />,description:'Get back to the beginning of the page where you started'},
+      { title: 'Products', href: '/products',icon:<ShoppingBasket />,description:'Show our fast access to the products area' },
+      { title: 'Our Work', href: '#our-work',icon:<Waypoints />,description:'Check our work as Carve Goods , everything you need to know ' },
+      { title: 'Faq', href: '#faq',icon:<TableOfContents />,description:'Frequent questions and fast answers are here' },
       
     ]
     function handleClick() {
       setMenu(prev => !prev);
     }
+
+    const favoriteURL = pathname === '/favorites'
+    const orderURL = pathname === '/order'
+    
 
     return (
       <div className="relative flex w-full items-center justify-center p-4 text-text">
@@ -176,31 +183,34 @@ const orderNow = ()=>{
 
         <motion.nav
           initial={false}
-          animate={{
-            height: menu ? 300 : 52,
+          animate={{ height: menu ? 650 : 52 }}
+          transition={{
+            duration: 0.22,
+            ease: "easeOut",
           }}
-          transition={{ type: 'spring', stiffness: 260, damping: 28 }}
           aria-label="Main navigation"
-          className={`fixed inset-x-4 top-0 z-[100] mx-auto flex ${isScrolled ? 'max-w-[1440px]':'max-w-full'} flex-col overflow-hidden  ${isScrolled !== false ? 'border-b':''}  border-border bg-foreground p-1 text-md font-light text-text ${isScrolled ? 'shadow-lg' : ''} transition-all duration-500`}
+          className={`fixed inset-x-4 top-0 z-[100] mx-auto flex ${isScrolled ? 'max-w-[1440px]':'max-w-full'} flex-col ${isScrolled !== false ? 'border-b':''}  border-border bg-foreground p-1 text-md font-light text-text ${isScrolled ? 'shadow-lg' : ''} transition-all duration-500`}
         >
           <div className="flex min-h-[40px] w-full items-center gap-2">
-            <Link href="/" aria-label="Carve Goods home" onClick={() => setMenu(false)} className="shrink-0 p-2">
-              <svg width="24" height="auto" viewBox="0 0 50 39" fill="none" xmlns="http://www.w3.org/2000/svg" className="fill-text">
+            <Link href="/" aria-label="Carve Goods home" onClick={() => setMenu(false)} className="shrink-0 p-2 flex items-center gap-1">
+              <svg width="30" height="auto" viewBox="0 0 50 39" fill="none" xmlns="http://www.w3.org/2000/svg" className="fill-text">
                 <path d="M16.4992 2H37.5808L22.0816 24.9729H1L16.4992 2Z" />
                 <path d="M17.4224 27.102L11.4192 36H33.5008L49 13.0272H32.7024L23.2064 27.102H17.4224Z" />
               </svg>
+              <h3 className="text-sm font-medium text-text uppercase">Carve Goods</h3>  <Slash size={18}/>
             </Link>
-
+             
             <motion.div
               variants={wrapperVariant}
               initial="initial"
               animate="animate"
-              className="hidden flex-1 items-center gap-1 lg:flex"
+              className={`"hidden ${pathname !== '/' ? 'hidden':'hidden lg:flex'} flex-1  items-center gap-1 "`}
             >
               {navItems.map((item) => (
                 <motion.div key={item.href} variants={childVariant}>
                   <Link
                     href={item.href}
+                    prefetch={item.href === '/products' ? false : undefined}
                     onClick={() => setMenu(false)}
                     className="rounded-lg p-2 transition-colors duration-300 hover:bg-background"
                   >
@@ -209,7 +219,7 @@ const orderNow = ()=>{
                 </motion.div>
               ))}
             </motion.div>
-              <button onClick={changeTheme} className=""> {theme === 'light' ? <Moon size={20}/> :<Sun size={20}/>}</button>
+              <button onClick={changeTheme} className={`${pathname !== '/'? 'hidden' : 'hidden lg:block'} `}> {theme === 'light' ? <Moon size={20}/> :<Sun size={20}/>}</button>
             {isHome && (
               <Link
                 href="/login"
@@ -221,68 +231,165 @@ const orderNow = ()=>{
             )}
 
             {pathname !== '/' && pathname !== '/login' && (
-              <div className="ml-auto flex items-center justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={getCart}
-                  aria-label="Open shopping cart"
-                  aria-expanded={openCart}
-                  className="rounded-lg bg-foreground p-2 text-text transition-colors hover:bg-background"
-                >
-                  <ShoppingCart size={20} />
-                </button>
-                <Link
-                  href="/order"
-                  aria-label="View orders"
-                  className="rounded-lg bg-foreground p-2 text-text transition-colors hover:bg-background"
-                >
-                  <ShoppingBag size={20} />
-                </Link>
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  className="rounded-lg p-2 font-medium text-text transition-colors hover:bg-background"
-                >
-                  Log Out
-                </button>
+              <div className="relative ml-auto flex items-center justify-end gap-2">
+                <button onClick={()=>setSettings(prev => !prev)} className=" cursor-pointer p-2 rounded-lg bg-background text-text"><User2/></button>
+                {settings && 
+                <AnimatePresence mode="wait">
+  <motion.section
+    initial={{ opacity: 0, y: -8, scale: 0.96 }}
+    animate={{ opacity: 1, y: 0, scale: 1 }}
+    exit={{ opacity: 0, y: -8, scale: 0.96 }}
+    transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+    className="absolute right-0  top-full mt-2 z-[100] min-w-48 overflow-hidden rounded-xl border border-border/50 bg-background p-1.5 shadow-xl backdrop-blur-md flex flex-col items-start gap-0.5 text-sm font-medium text-foreground"
+  >
+    <Link
+    onClick={()=>setSettings(false)}
+      href="/favorites"
+      className={`w-fit ${favoriteURL ? 'text-primary-dark':'text-muted-foreground'} transition-all duration-200 rounded-lg flex items-center gap-3 px-3 py-2  transition-colors hover:bg-muted hover:text-primary-dark`}
+    >
+      <Heart size={18}  />
+      <span>Favorites</span>
+    </Link>
+
+    <button
+      type="button"
+      onClick={getCart}
+      aria-label="Open shopping cart"
+      aria-expanded={openCart}
+      className="w-fit rounded-lg flex items-center gap-3 px-3 py-2 text-muted-foreground transition-all duration-200 transition-colors hover:bg-muted hover:text-primary-dark cursor-pointer text-left"
+    >
+      <ShoppingCart size={18}  />
+      <span>Cart</span>
+    </button>
+
+    <Link
+      href="/order"
+      onClick={()=>setSettings(false)}
+      aria-label="View orders"
+      className={`w-fit rounded-lg flex items-center gap-3 px-3 transition-all duration-200 py-2 ${orderURL ? 'text-primary-dark':'text-muted-foreground'}  transition-colors hover:bg-muted hover:text-primary-dark`}
+    >
+      <ShoppingBag size={18}  />
+      <span >Ordered Products</span>
+    </Link>
+    <div className="mb-4 h-4 w-full rounded-lg px-3 py-2 transition-colors cursor-pointer">
+       <button onClick={changeTheme} className="text-muted-foreground transition-all duration-200  hover:text-primary-dark flex  cursor-pointer items-center gap-1" > {theme === 'light' ? <Moon size={20}/> :<Sun size={20}/>}{theme === 'light'?'Dark Mode':'Light Mode'}</button>
+    </div>
+    <div className="w-full my-1 h-[1px] bg-border/40" />
+
+    <button
+      type="button"
+      onClick={handleLogout}
+      className="w-full rounded-lg flex items-center gap-3 px-3 py-2 text-red-500 transition-colors hover:bg-red-500/10 cursor-pointer text-left"
+    >
+      <LogOut size={18} />
+      <span>Log Out</span>
+    </button>
+  </motion.section>
+</AnimatePresence>
+                }
               </div>
             )}
 
+            {pathname !== '/' ? '' :
             <button
               type="button"
               onClick={handleClick}
               aria-label={menu ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={menu}
-              className="ml-auto rounded-lg p-2 transition-colors hover:bg-background lg:hidden"
+              className="ml-auto  rounded-lg p-2 transition-colors hover:bg-background lg:hidden"
             >
               {menu ? <X size={22} /> : <Menu size={22} />}
             </button>
+            }
           </div>
 
           <AnimatePresence initial={false}>
-            {menu && (
-              <motion.div
-                key="mobile-menu"
-                variants={wrapperVariant}
-                initial="initial"
-                animate="animate"
-                exit={{ opacity: 0, y: -10 }}
-                className="absolute inset-x-6 top-20 flex flex-col items-start gap-5 pb-6 lg:hidden"
-              >
-                {navItems.map((item) => (
-                  <motion.div key={item.href} variants={childVariant}>
-                    <Link
-                      href={item.href}
-                      onClick={() => setMenu(false)}
-                      className="text-lg transition-colors duration-300 hover:text-text-light"
-                    >
-                      {item.title}
-                    </Link>
-                  </motion.div>
-                ))}
-              </motion.div>
-            )}
-          </AnimatePresence>
+  {menu && (
+    <motion.div
+      key="mobile-menu"
+      variants={wrapperVariant}
+      initial="initial"
+      animate="animate"
+      exit={{ opacity: 0, y: -10 }}
+      className="absolute inset-x-6 top-20 z-20 flex flex-col gap-4 pb-8 lg:hidden"
+    >
+      {navItems.map((item) => (
+        <motion.div
+          key={item.href}
+          variants={childVariant}
+          className="w-full"
+        >
+          <Link
+            href={item.href}
+            onClick={() => setMenu(false)}
+            className="group flex items-center w-fit gap-3 transition-transform duration-200 hover:translate-x-1"
+          >
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-dark/10 text-primary-dark transition-colors duration-200 group-hover:bg-primary-dark group-hover:text-background">
+              {item.icon}
+            </span>
+
+            <div className="flex flex-col items-start gap-1">
+              <h2 className="text-lg font-medium tracking-tight transition-colors duration-200 group-hover:text-primary-dark">
+                {item.title}
+              </h2>
+
+              <p className="text-xs sm:text-sm font-light leading-snug text-text-lighter">
+                {item.description}
+              </p>
+            </div>
+          </Link>
+          
+        </motion.div>
+      ))}
+        <Link
+          href="/login"
+          onClick={() => setMenu(false)}
+          className="group flex w-full items-center gap-3 rounded-2xl border border-primary-light/25 bg-primary-light/5 p-3 transition-all duration-200 hover:translate-x-1 hover:border-primary-light/50 hover:bg-primary-light/10 hover:shadow-md"
+        >
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-light text-background transition-transform duration-200 group-hover:scale-105">
+            <User2 />
+          </span>
+          <div className="flex flex-1 flex-col items-start gap-1">
+            <div className="flex w-full items-center justify-between gap-2">
+              <h2 className="text-lg font-medium tracking-tight transition-colors duration-200 group-hover:text-primary-dark">
+                Log In
+              </h2>
+              <span className="rounded-full bg-primary-light/15 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-primary-dark">
+                Account
+              </span>
+            </div>
+
+            <p className="text-xs sm:text-sm font-light leading-snug text-text-lighter">
+              Create or Log In with an account to check all our products and our feature
+            </p>
+          </div>
+        </Link>
+      <motion.div
+        variants={childVariant}
+        className="mt-2 flex w-full max-w-md items-center justify-between gap-4 border-t border-text/10 pt-4"
+      >
+        <div className="flex flex-col items-start gap-1">
+          <h3 className="text-base font-medium text-text">Theme</h3>
+
+          <p className="max-w-[220px] text-xs font-light leading-relaxed text-text-lighter">
+            Choose your interface preference
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={changeTheme}
+          className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl bg-text px-3 py-2 text-sm font-medium text-foreground transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0"
+        >
+          {theme === "light" ? "Dark Mode" : "Light Mode"}
+          {theme === "light" ? <Moon size={18} /> : <Sun size={18} />}
+        </button>
+      </motion.div>
+
+      
+    </motion.div>
+  )}
+</AnimatePresence>
         </motion.nav>
       </div>
     );

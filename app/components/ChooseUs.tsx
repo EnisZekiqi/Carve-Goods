@@ -7,7 +7,7 @@ const ChooseUs = () => {
     const theme = useTheme((state) => state.theme);
 
     return ( 
-       <section className="py-20">
+       <section className="site-container py-20 lg:!mx-0 lg:!w-full lg:!max-w-none lg:!px-0">
          <motion.section
            initial={reduceMotion ? "visible" : "hidden"}
            whileInView="visible"
@@ -32,7 +32,7 @@ const ChooseUs = () => {
              <MagicRings
                color="#bbc9ed"
                colorTwo="#6b89d7"
-               theme={theme}
+               
                motion="pulse"
                ringCount={9}
                speed={1}

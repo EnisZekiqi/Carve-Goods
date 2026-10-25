@@ -4,16 +4,16 @@ const Dissapear = () => {
              
     return ( 
         
-          <section className=" grid h-fit items-center gap-12 py-20 md:grid-cols-2 md:gap-20 lg:py-28">
+          <section className="site-container py-20 lg:!mx-0 lg:!w-full lg:!max-w-none lg:!px-0 grid h-fit items-center gap-12 py-20 grid-cols-1 lg:grid-cols-2 md:gap-20 lg:py-28">
              <motion.h2
              initial={{opacity:0}}
              whileInView={{opacity:1}}
              transition={{duration:0.3,ease:'linear'}}
              viewport={{ once: true, amount: 0.3 }}
-             className="max-w-2xl text-4xl text-balance text-start tracking-tighter font-medium text-text md:text-5xl">
+             className="max-w-2xl text-3xl sm:text-4xl text-balance text-start tracking-tighter font-medium text-text md:text-5xl">
               <em className="text-primary-dark/70">Carve Goods</em> is a small e-commerce software studio in Kosovo. Eleven people. One product roadmap brought to you. We take advice from you and bring you the best products on the market.
              </motion.h2>
-             <div className="relative col-start-2 min-h-[280px] overflow-hidden border-l border-border pl-8">
+             <div className="relative lg:col-start-2 min-h-[280px] overflow-hidden border-l border-border pl-8">
           <motion.svg
             aria-hidden="true"
             className="absolute -right-0 top-1/2 h-64 w-64 -translate-y-1/2 rotate-12 text-primary-dark/50"

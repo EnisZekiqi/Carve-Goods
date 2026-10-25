@@ -96,24 +96,39 @@ const gradient = useMotionTemplate`conic-gradient(from ${turn}turn, transparent 
     return ( 
         <motion.section 
        ref={sectionRef}
-        className="py-20">
-            <section className="w-full h-[400px] flex items-center justify-between overflow-hidden ">
+        className="site-container py-20 lg:pt-20 lg:!mx-0 lg:!w-full lg:!max-w-none lg:!px-0">
+            <section className="w-full h-full md:h-screen lg:h-[400px] flex flex-col gap-10 lg:gap-0 lg:flex-row items-start lg:items-center justify-center gap-8 md:gap-0 md:justify-between overflow-hidden ">
         <div className="flex flex-col items-start gap-4 w-full">
-            <h1 className="text-text text-8xl font-medium tracking-tighter text-balance">What our customers think</h1>
-            <p className="text-text-lighter text-sm font-light  text-balance max-w-2xl">Software outsourcing from Prishtinë for teams in the US, UK and Europe. Four things we do properly, and one we are quietly good at.</p>
-           <div className="flex items-center gap-2">
+            <motion.h1 
+            initial={{opacity:0}}
+            whileInView={{opacity:1}}
+            transition={{duration:0.3,ease:'linear'}}
+            viewport={{once:true,amount:0.25}}
+            className="text-text text-4xl sm:text-7xl lg:text-8xl font-medium tracking-tighter text-balance">What our customers think</motion.h1>
+            <motion.p 
+            initial={{opacity:0}}
+            whileInView={{opacity:1}}
+            transition={{duration:0.3,delay:0.15,ease:'linear'}}
+            viewport={{once:true,amount:0.25}}
+            className="text-text-lighter text-sm font-light  text-balance max-w-2xl">Software outsourcing from Prishtinë for teams in the US, UK and Europe. Four things we do properly, and one we are quietly good at.</motion.p>
+           <motion.div 
+           initial={{opacity:0}}
+           whileInView={{opacity:1}}
+           transition={{duration:0.3,delay:0.25,ease:'linear'}}
+           viewport={{once:true,amount:0.25}}
+           className="flex items-center gap-2 mt-4">
              {[1,2,3,4,5].map((item,index)=>(
-                <div key={item} className="bg-border w-22 h-2 rounded-lg cursor-pointer">
+                <div key={item} className="bg-border w-12 sm:w-22 h-2 rounded-lg cursor-pointer">
                     <div onClick={()=>{
                         setCurrentCard(index)
                         setTimer(0)
                     }} className={`${currentCard === index ? style :currentCard > index ?'bg-primary-dark':''} cursor-pointer rounded-lg  h-2`}></div>
                 </div>
             ))}
-           </div>
+           </motion.div>
         </div>
-          <div className=" mt-0 flex gap-6 overflow-hidden relative w-[500px] h-full">
-            <AnimatePresence mode="wait" initial={false}>
+<div className="mt-0 flex gap-6 overflow-hidden relative w-full max-w-[500px] h-[300px] md:h-full">            
+  <AnimatePresence mode="wait" initial={false}>
         {products[currentCard] && (
             <motion.article
             key={products[currentCard].clientName}
@@ -137,7 +152,7 @@ const gradient = useMotionTemplate`conic-gradient(from ${turn}turn, transparent 
                
             }}
             style={{ backgroundImage: gradient }}
-            className="group absolute inset-0 top-0 right-0 min-w-[300px] overflow-hidden rounded-3xl border border-transparent p-px shadow-xl transition-shadow duration-300 hover:shadow-2xl"
+            className="group absolute inset-0 top-0 right-0 w-full min-w-0 overflow-hidden rounded-3xl border border-transparent p-px shadow-xl transition-shadow duration-300 hover:shadow-2xl"
             >
                 
             <div className="relative isolate flex h-full w-full flex-col justify-between overflow-hidden rounded-[23px] bg-background p-6 sm:p-8">

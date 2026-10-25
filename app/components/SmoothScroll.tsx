@@ -10,8 +10,8 @@ export default function SmoothScroll({
 }) {
   useEffect(() => {
     const lenis = new Lenis({
-      duration: 1.7,
-      lerp: 0.08,
+      duration: 1.8,
+      lerp: 0.09,
       smoothWheel: true,
       wheelMultiplier: 1,
     });
