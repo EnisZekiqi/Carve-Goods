@@ -96,7 +96,7 @@ const passwordValue = registerForm.watch('password') ?? '';
 
   return (
     <>
-    <main className="relative flex min-h-[calc(90vh-5rem)] mask-x-from-80% mask-x-to-100%  flex-1 items-center justify-center overflow-hidden bg-foreground px-4 py-0 sm:px-6 lg:px-8">
+    <main className="relative flex min-h-[calc(90vh-5rem)] mask-x-from-80% mask-x-to-100%  flex-1 items-center justify-center overflow-hidden bg-foreground px-4 py-10 sm:px-6 lg:px-8">
       <div className="pointer-events-none absolute -left-32 top-1/2 h-96 w-96 -translate-y-1/2 rounded-full bg-primary-light/20 blur-3xl" />
       <div className="pointer-events-none absolute -right-32 bottom-0 h-96 w-96 rounded-full bg-primary-dark/20 blur-3xl" />
 

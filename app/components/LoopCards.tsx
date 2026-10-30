@@ -127,7 +127,12 @@ const gradient = useMotionTemplate`conic-gradient(from ${turn}turn, transparent 
             ))}
            </motion.div>
         </div>
-<div className="mt-0 flex gap-6 overflow-hidden relative w-full max-w-[500px] h-[300px] md:h-full">            
+<motion.div
+initial={{opacity:0}}
+ whileInView={{opacity:1}}
+transition={{duration:0.3,delay:0.25,ease:'linear'}}
+viewport={{once:true,amount:0.25}}
+ className="mt-0 flex gap-6 overflow-hidden relative w-full max-w-[500px] h-[300px] md:h-full">            
   <AnimatePresence mode="wait" initial={false}>
         {products[currentCard] && (
             <motion.article
@@ -203,7 +208,7 @@ const gradient = useMotionTemplate`conic-gradient(from ${turn}turn, transparent 
             </motion.article>
         )}
         </AnimatePresence>
-          </div>
+          </motion.div>
         </section>
         </motion.section>
      );

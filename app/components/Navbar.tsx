@@ -3,7 +3,7 @@ import { API } from "../api";
 import { useRouter,usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { useState,useEffect } from "react";
-import { Menu, ShoppingCart,ShoppingBag, User, X, Moon, Sun,House,ShoppingBasket,Waypoints,TableOfContents, Heart, MenuIcon, LogOut, User2, Slash } from "lucide-react";
+import { Menu, ShoppingCart,ShoppingBag, User, X, Moon, Sun,House,ShoppingBasket,Waypoints,TableOfContents, Heart, MenuIcon, LogOut, User2, Slash, LogOutIcon } from "lucide-react";
 import Link from "next/link";
 import { useTheme } from "../hooks/useTheme";
 
@@ -54,7 +54,7 @@ useEffect(() => {
         });
         setSettings(false)
     }
-
+    
     
 function getCart (){
     API.products.getCartItems().then((response) => {
@@ -122,7 +122,7 @@ const orderNow = ()=>{
     
 
     return (
-      <div className="relative flex w-full items-center justify-center p-4 text-text">
+      <div className={` ${pathname === '/admin/dashboard'?'hidden':''} relative flex w-full items-center justify-center  p-4 text-text`}>
         {openCart && (
           <div className="absolute right-4 top-16 z-[110] max-h-[70vh] w-[min(360px,calc(100vw-2rem))] overflow-y-auto rounded-xl border border-border bg-foreground p-4 text-text shadow-xl">
             <h2 className="mb-2 text-lg font-bold">Cart Items</h2>
@@ -191,13 +191,13 @@ const orderNow = ()=>{
           aria-label="Main navigation"
           className={`fixed inset-x-4 top-0 z-[100] mx-auto flex ${isScrolled ? 'max-w-[1440px]':'max-w-full'} flex-col ${isScrolled !== false ? 'border-b':''}  border-border bg-foreground p-1 text-md font-light text-text ${isScrolled ? 'shadow-lg' : ''} transition-all duration-500`}
         >
-          <div className="flex min-h-[40px] w-full items-center gap-2">
+          <div className={`flex min-h-[40px] w-full items-center  gap-2`}>
             <Link href="/" aria-label="Carve Goods home" onClick={() => setMenu(false)} className="shrink-0 p-2 flex items-center gap-1">
               <svg width="30" height="auto" viewBox="0 0 50 39" fill="none" xmlns="http://www.w3.org/2000/svg" className="fill-text">
                 <path d="M16.4992 2H37.5808L22.0816 24.9729H1L16.4992 2Z" />
                 <path d="M17.4224 27.102L11.4192 36H33.5008L49 13.0272H32.7024L23.2064 27.102H17.4224Z" />
               </svg>
-              <h3 className="text-sm font-medium text-text uppercase">Carve Goods</h3>  <Slash size={18}/>
+              <h3 className="text-sm font-medium text-text uppercase">Carve Goods</h3>  
             </Link>
              
             <motion.div
@@ -229,8 +229,8 @@ const orderNow = ()=>{
                 Log In
               </Link>
             )}
-
-            {pathname !== '/' && pathname !== '/login' && (
+            
+            {pathname !== '/' && pathname !== '/login' && !pathname.includes('/admin')  && (
               <div className="relative ml-auto flex items-center justify-end gap-2">
                 <button onClick={()=>setSettings(prev => !prev)} className=" cursor-pointer p-2 rounded-lg bg-background text-text"><User2/></button>
                 {settings && 

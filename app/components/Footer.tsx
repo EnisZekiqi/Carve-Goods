@@ -51,6 +51,10 @@ async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
       <div className="relative w-full overflow-hidden text-center md:col-span-2">
         <div className="relative isolate col-span-full h-36 overflow-hidden md:h-44">
   <motion.div
+  initial={{opacity:0}}
+  whileInView={{opacity:1}}
+  transition={{duration:0.3,ease:'linear'}}
+  viewport={{once:true,amount:0.25}}
   style={{ WebkitTextStroke: "1.5px var(--color-primary-dark)" }}
   className="pointer-events-none absolute inset-x-0 opacity-60 bottom-[-0.26em] z-0 w-full text-center text-[clamp(3.5rem,16vw,11rem)] font-medium leading-none tracking-[-0.06em] text-transparent"
 >

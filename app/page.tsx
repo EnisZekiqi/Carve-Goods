@@ -16,6 +16,7 @@ import Products from './components/Products';
 import Sponsors from './components/Sponsors';
 import ChooseUs from './components/ChooseUs';
 import LoopCards from './components/LoopCards';
+import { Plus } from 'lucide-react';
 interface VelocityMapping {
   input: [number, number];
   output: [number, number];
@@ -176,7 +177,7 @@ const time = 5000
   }, [products.length])
 
 
-   const panelY = useTransform(arrivalsProgress, [0, 1], [80, -220]);
+   const panelY = useTransform(arrivalsProgress, [0, 1], [80, -20]);
 
   const example = 'New Arrivals'
   const containerVariant = {
@@ -211,7 +212,7 @@ const time = 5000
     <main className=" bg-foreground text-text ">
       <section
   ref={sectionRef}
-  className="relative h-[200vh] max-w-[1600px]"
+  className="relative h-[170vh] max-w-[1600px]"
 >
   <div className="sticky mask-linear-50 top-0 isolate flex h-screen overflow-hidden rounded-b-[3rem] bg-foreground">
     <div className="absolute inset-0 " />
@@ -327,12 +328,18 @@ const time = 5000
     }}
   >
     <motion.path
+    initial={{pathLength:0}}
+    animate={{pathLength:1}}
+    transition={{duration:0.9,ease:'linear'}}
       d="M16.4992 2H37.5808L22.0816 24.9729H1L16.4992 2Z"
       stroke="currentColor"
       strokeWidth="0.15"
       style={{ pathLength: outlineProgress }}
     />
     <motion.path
+    initial={{pathLength:0}}
+    animate={{pathLength:1}}
+    transition={{duration:0.9,ease:'linear'}}
       d="M17.4224 27.102L11.4192 36H33.5008L49 13.0272H32.7024L23.2064 27.102H17.4224Z"
       stroke="currentColor"
       strokeWidth="0.15"
@@ -417,18 +424,19 @@ const time = 5000
       <Dissapear/>
           <LoopCards/>
         
-        <section ref={arrivalsRef} className="relative py-20 h-[calc(200svh_+_7.5rem)] bg-foreground lg:!mx-0 lg:!w-full lg:!max-w-none lg:!px-0">
-      
-      {/* Keep the sticky content and overlay on the same small-viewport height. */}
-       <div className="site-container lg:!mx-0 lg:!px-0 sticky top-0 flex h-[100svh] w-full items-center justify-center overflow-hidden bg-foreground">
-         <Products />
-      </div>
+       <section
+  ref={arrivalsRef}
+  className="relative isolate bg-foreground lg:!mx-0 lg:!w-full lg:!max-w-none lg:!px-0"
+>
+  {/* Sticky products */}
+  <div className="site-container sticky top-0 z-0 flex h-[750px] md:h-[550px] w-full items-center justify-start overflow-hidden bg-foreground lg:!mx-0 lg:!px-0">
+    <Products />
+  </div>
 
-      {/* 3. Black card scrolls UP and covers the sticky white section */}
-      <motion.div
-        style={{ y: panelY }}
-        className="relative z-10 mt-30 flex h-[115svh] w-full flex-col items-center overflow-hidden rounded-t-[40px] border-t border-l border-r border-border/50 bg-foreground p-5 text-text md:p-12"
-      >
+  {/* Covering card */}
+  <motion.div
+    className="relative z-20 mt-20 flex min-h-[450px] w-full flex-col items-center overflow-hidden rounded-t-[40px] border-x border-t border-border/50 bg-foreground p-5 text-text md:p-12"
+  >
       <motion.div
         aria-hidden="true"
         className="pointer-events-none absolute -right-16 top-8 -z-0 h-56 w-56 rounded-full bg-primary-dark/20 blur-[80px]"
@@ -481,7 +489,7 @@ const time = 5000
           </motion.h3>
           <motion.p
           variants={childrenVariant}
-          className="mt-5 max-w-lg  text-center text-sm leading-4 text-text-light sm:text-base"
+          className="mt-5 max-w-lg  text-center text-sm leading-5 text-text-light sm:text-base"
         >
           Premium products designed to simplify your routine
           and elevate the way you move through the day.
@@ -490,17 +498,31 @@ const time = 5000
          <div className="mt-8 flex w-full max-w-4xl flex-col gap-4">
            {faqs.map((item)=>(
              <motion.div
+             initial={{opacity:0}}
+             whileInView={{opacity:1}}
+             transition={{duration:0.3,ease:'linear',delay:0.15}}
+             viewport={{once:true,amount:0.2}}
             key={item.id}
             onClick={() => setFaq(faq === item.id ? null : item.id)}
-            className={`relative z-10 w-full cursor-pointer overflow-hidden rounded-xl border p-4 text-text transition-colors duration-300 ${
+            className={`relative z-10 w-full cursor-pointer overflow-hidden rounded-xl border-b p-4 text-text transition-colors duration-300 ${
               faq === item.id
                 ? "border-primary-dark/50 bg-background/40"
                 : "border-border bg-foreground/70 hover:border-primary-dark/30"
             }`}
           >
-            <h3 className="text-base font-medium md:text-lg">
+           <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <span className={` ${faq === item.id ? 'text-primary':'text-text-lighter'} transition-colors duration-300 text-sm font-light uppercase`}>0{item.id}</span>
+             <h3 className="text-base font-medium md:text-lg">
               {item.question}
             </h3>
+            </div>
+            <motion.span
+            initial={{rotate:0}}
+            animate={{rotate:faq === item.id ? 45 : 0}}
+            transition={{duration:0.3,ease:'linear'}}
+            className='text-text-lighter '><Plus  size={15}/></motion.span>
+           </div>
 
             <AnimatePresence initial={false}>
               {faq === item.id && (

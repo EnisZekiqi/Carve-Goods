@@ -1,3 +1,5 @@
+import { motion } from "motion/react";
+
 const Products = () => {
   const categories = [
     {
@@ -23,7 +25,12 @@ const Products = () => {
   return (
     <section className="grid w-full min-w-0 items-center gap-6 py-6 sm:gap-8 sm:py-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16 lg:py-12">
       <div className="flex w-full min-w-0 flex-col items-start gap-3 sm:gap-4">
-        <div className="flex items-center gap-4">
+        <motion.div
+        initial={{opacity:0}}
+        whileInView={{opacity:1}}
+        transition={{duration:0.3,ease:'linear'}}
+        viewport={{once:true,amount:0.3}}
+        className="flex items-center gap-4">
           <span className="rounded-full bg-text p-2 text-sm font-light uppercase text-foreground">
             <svg
               width="24"
@@ -38,17 +45,31 @@ const Products = () => {
             </svg>
           </span>
           <p className="text-sm font-light uppercase">Carve Goods</p>
-        </div>
-        <h2 className="text-4xl font-medium tracking-tighter text-balance text-text sm:text-6xl lg:text-8xl">
+        </motion.div>
+        <motion.h2 
+        initial={{opacity:0}}
+        whileInView={{opacity:1}}
+        transition={{duration:0.3,delay:0.15,ease:'linear'}}
+        viewport={{once:true,amount:0.3}}
+        className="text-4xl font-medium tracking-tighter text-balance text-text sm:text-6xl lg:text-8xl">
           The Goods we offer
-        </h2>
-        <p className="max-w-3xl text-sm font-light text-balance text-text-light">
+        </motion.h2>
+        <motion.p 
+        initial={{opacity:0}}
+        whileInView={{opacity:1}}
+        transition={{duration:0.3,delay:0.25,ease:'linear'}}
+        viewport={{once:true,amount:0.3}}
+        className="max-w-3xl text-sm font-light text-balance text-text-light">
           Here are some categories the products or goods we offer, with 10+ categories and 100+ products for each category.
-        </p>
+        </motion.p>
       </div>
       <div className="flex w-full min-w-0 flex-col items-start gap-3 sm:gap-4">
         {categories.map((items) => (
-          <div
+          <motion.div
+           initial={{opacity:0}}
+          whileInView={{opacity:1}}
+          transition={{duration:0.3,delay:0.35,ease:'linear'}}
+          viewport={{once:true,amount:0.3}}
             className="group relative grid w-full grid-cols-[2rem_minmax(0,1fr)] gap-x-3 gap-y-2 overflow-hidden rounded-xl border-b border-border/60 bg-transparent p-4 transition-all duration-500 ease-in-out hover:border-primary/60 sm:grid-cols-[4rem_minmax(8rem,0.5fr)_minmax(0,1fr)] sm:items-center sm:gap-4 sm:p-5"
             key={items.id}
           >
@@ -80,7 +101,7 @@ const Products = () => {
             </div>
 
             <div className="pointer-events-none absolute -bottom-8 right-12 z-10 h-28 w-48 translate-y-16 rotate-12 rounded-full bg-primary-dark/15 opacity-0 blur-2xl transition-all duration-700 ease-out group-hover:translate-y-4 group-hover:opacity-100" />
-          </div>
+          </motion.div>
         ))}
       </div>
     </section>

@@ -47,7 +47,7 @@ export default function RootLayout({
        <SmoothScroll>
         <div className="mx-auto flex w-full max-w-[1440px] min-h-screen flex-1 flex-col ">
          <Navbar />
-       <main className="flex-1 pt-20"></main>
+      
         {children}
         <Footer/>
        </div>
