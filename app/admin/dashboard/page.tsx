@@ -2,20 +2,10 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import {
-  ArrowUpRight,
-  LayoutDashboard,
-  Package,
-  Settings,
-  ShoppingCart,
-  Users,
-  type LucideIcon,
-} from "lucide-react";
-
 import OverviewPanel from "../adminComponents/Overview";
 import UsersPanel from "../adminComponents/Users";
 import SettingsPanel from "../adminComponents/Settings";
-
+import AdminDashboardPanel from "../adminComponents/AdminDashboardPanel";
 
 
 function SectionPlaceholder({ title }: { title: string }) {
@@ -49,7 +39,7 @@ export default function AdminDashboard() {
           {view === "Users" && <UsersPanel />}
           {view === "Settings" && <SettingsPanel />}
           {view === "Overview" && <OverviewPanel />}
-          {view === "Dashboard" && <SectionPlaceholder title="Dashboard" />}
+          {view === "Dashboard" && <AdminDashboardPanel />}
           {view === "Products" && <SectionPlaceholder title="Products" />}
           {view === "Orders" && <SectionPlaceholder title="Orders" />}
         </motion.section>

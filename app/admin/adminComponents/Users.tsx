@@ -56,7 +56,7 @@ function resetFilters() {
         <>
        <div className="mb-6">
         <h1 className="text-3xl font-semibold">Users</h1>
-        <p className="text-text-light">
+        <p className="text-text-light text-sm mt-1">
          Check every user who is trying to see the products 
         </p>
         <div className="flex flex-col items-start gap-4 mt-6">

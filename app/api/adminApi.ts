@@ -94,6 +94,21 @@ export const apiClient = {
         credentials:'include'
       })
       return rawData;
+    },
+    editPassword:async(currentPassword:string,newPassword:string):Promise<unknown>=>{
+      const rawData = await request<unknown>('api/admin/settings/password',{
+        method:'PATCH',
+        body:JSON.stringify({currentPassword,newPassword}),
+        credentials:'include'
+      })
+      return rawData
+    },
+    getDashboard:async():Promise<unknown>=>{
+      const rawData = await request<unknown>('api/admin/dashboard',{
+        method:'GET',
+        credentials:'include'
+      })
+      return rawData
     }
     }
 }

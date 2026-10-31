@@ -9,6 +9,8 @@ import { Loader2, Moon, Sun } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
+import Toast from "@/app/components/Toast";
+import { useToast } from "@/app/hooks/useToast";
 
 const SettingsPanel = () => {
 const theme = useTheme((state) => state.theme);
@@ -20,7 +22,14 @@ const changeTheme = useTheme((state) => state.changeTheme);
     });
     type Email = z.infer<typeof updateEmail>;
 
+const updatePassword =z.object({
+      currentPassword: z.string().min(6, "Password is required"),
+      newPassword: z.string().min(6, "Password is required"),
+    });
+     type Password = z.infer<typeof updatePassword>;
+
 const route = useRouter()
+const { showToast } = useToast();
 
 const {data,isLoading,error}=useQuery({
   queryKey:['admin'],
@@ -33,15 +42,50 @@ const {data,isLoading,error}=useQuery({
       resolver: zodResolver(updateEmail),
       mode: "onBlur",
     });
-
+ const PasswordForm = useForm<Password>({
+      resolver: zodResolver(updatePassword),
+      mode: "onBlur",
+    });
 const settings = data?.admin ?? null
 
 async function editEmail(data:Email) {
   try {
     await API.admin.editEmail(data.currentPassword, data.newEmail);
-    route.push("/admin");
+    showToast({
+      kind:'create',
+      message:'Update went successfully '
+    })
+    setTimeout(() => {
+     route.push("/admin");
+   }, 3000);
   } catch (error) {
     console.error("Login error:", error);
+     showToast({
+    kind: "error",
+    message: error instanceof Error
+      ? error.message
+      : "Something went wrong.",
+  });
+  }
+}
+async function editPassword(data:Password) {
+  try {
+    await API.admin.editPassword(data.currentPassword, data.newPassword);
+    showToast({
+      kind:'create',
+      message:'Update went successfully '
+    })
+    setTimeout(() => {
+      route.push("/admin");
+    }, 3000);
+  } catch (error) {
+    console.error("Login error:", error);
+     showToast({
+    kind: "error",
+    message: error instanceof Error
+      ? error.message
+      : "Something went wrong.",
+  });
   }
 }
 
@@ -58,7 +102,7 @@ async function editEmail(data:Email) {
         <>
         <div className="mb-6">
         <h1 className="text-3xl font-semibold">Settings</h1>
-        <p className="text-text-light">
+        <p className="text-text-light text-sm mt-1">
           Manage your store and administration settings.
         </p>
       </div>
@@ -100,6 +144,16 @@ async function editEmail(data:Email) {
           </span>
         </div>
       </div>
+      <div className="pt-4 grid grid-cols-2 space-y-1">
+        <div className="space-y-1">
+          <span className="text-xs font-medium text-text-lighter">Last Password Update</span>
+        <p className="text-xs font-light text-primary-dark">{new Date(settings.passwordUpdatedAt).toLocaleString()}</p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-xs font-medium text-text-lighter">Last Email Update</span>
+        <p className="text-xs font-light text-primary-dark">{new Date(settings.updatedAt).toLocaleString()}</p>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -111,20 +165,28 @@ async function editEmail(data:Email) {
       <div className="space-y-1">
         <h3 className="text-sm font-semibold text-text">Update Email</h3>
         <p className="text-xs text-text-lighter">Enter your current password and a new email address.</p>
+        <span className="text-xs text-text-lighter/60 font-light flex items-center gap-1 "><span className="w-1.5 h-1.5 bg-primary-dark rounded-full"></span>
+         After changing the email you must wait <em className="text-primary-dark">5 days</em> if you want to change email again
+    
+         </span>
       </div>
       <div className="space-y-3">
         <input 
+        aria-invalid={EmailForm.formState.errors.currentPassword ? "true" : "false"}
         {...EmailForm.register("currentPassword")}
           type="password" 
           placeholder="Current Password" 
           className="w-full rounded-xl border border-border bg-foreground/70 px-4 py-2.5 text-sm text-text outline-none transition placeholder:text-text-lighter focus:border-primary-dark focus:ring-4 focus:ring-primary-dark/15 disabled:opacity-60" 
         />
+         {EmailForm.formState.errors.currentPassword && <p className="text-xs text-red-500">{EmailForm.formState.errors.currentPassword.message}</p>}
         <input 
         {...EmailForm.register("newEmail")}
+        aria-invalid={EmailForm.formState.errors.newEmail ? "true" : "false"}
           type="email" 
           placeholder="New email address (e.g., admin@example.com)" 
           className="w-full rounded-xl border border-border bg-foreground/70 px-4 py-2.5 text-sm text-text outline-none transition placeholder:text-text-lighter focus:border-primary-dark focus:ring-4 focus:ring-primary-dark/15 disabled:opacity-60" 
         />
+        {EmailForm.formState.errors.newEmail && <p className="text-xs text-red-500">{EmailForm.formState.errors.newEmail.message}</p>}
       </div>
       <button 
       disabled={EmailForm.formState.isSubmitting}
@@ -138,33 +200,44 @@ async function editEmail(data:Email) {
     <hr className="border-border/60" />
 
    
-    <form className="space-y-4">
+    <form onSubmit={PasswordForm.handleSubmit(editPassword)} className="space-y-4">
       <div className="space-y-1">
         <h3 className="text-sm font-semibold text-text">Change Password</h3>
         <p className="text-xs text-text-lighter">Ensure your account is using a long, secure password to stay safe.</p>
+      <span className="text-xs text-text-lighter/60 font-light flex items-center gap-1 "><span className="w-1.5 h-1.5 bg-primary-dark rounded-full"></span>
+         After changing the password you must wait <em className="text-primary-dark">5 days</em> if you want to change password again
+    
+         </span>
       </div>
       <div className="space-y-3">
         <input 
+         {...PasswordForm.register("currentPassword")}
           type="password" 
           placeholder="Current Password" 
           className="w-full rounded-xl border border-border bg-foreground/70 px-4 py-2.5 text-sm text-text outline-none transition placeholder:text-text-lighter focus:border-primary-dark focus:ring-4 focus:ring-primary-dark/15 disabled:opacity-60" 
         />
+        {PasswordForm.formState.errors.currentPassword && <p className="text-xs text-red-500">{PasswordForm.formState.errors.currentPassword.message}</p>}
+
         <input 
+        {...PasswordForm.register("newPassword")}
           type="password" 
           placeholder="New Password" 
           className="w-full rounded-xl border border-border bg-foreground/70 px-4 py-2.5 text-sm text-text outline-none transition placeholder:text-text-lighter focus:border-primary-dark focus:ring-4 focus:ring-primary-dark/15 disabled:opacity-60" 
         />
+        {PasswordForm.formState.errors.newPassword && <p className="text-xs text-red-500">{PasswordForm.formState.errors.newPassword.message}</p>}
       </div>
       <button 
+      disabled={PasswordForm.formState.isSubmitting}
         type="submit" 
         className="cursor-pointer bg-primary-dark text-white font-medium px-4 py-2.5 rounded-xl hover:bg-primary-dark/80 transition-all duration-200 text-sm w-full shadow-sm"
       >
-        Update Password
+        {PasswordForm.formState.isSubmitting ? <Loader2 className="mx-auto animate-spin"/> : "Update Password"}
       </button>
     </form>
 
   </div>
 </div>
+<Toast/>
         </>
      );
 }
