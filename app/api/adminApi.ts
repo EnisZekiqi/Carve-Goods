@@ -18,9 +18,24 @@ export const adminProfile = z.object({
   name:z.string(),
   role:z.string(),
 })
+export const productSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  // The products list currently omits description, while the product-details
+  // endpoint includes it.
+  description: z.string().optional(),
+  price: z.string(),
+  stock: z.number().int(),
+  imageUrl: z.string(),
+  categoryId: z.string().min(1),
+  categoryName: z.string().optional(),
+  createdAt: z.string().datetime(),
+  updatedAt: z.string().datetime(),
+});
 
 export type AdminLoginInput = z.infer<typeof adminloginSchema>;
 export type AdminProfile =z.infer<typeof adminProfile>;
+export type Product = z.infer<typeof productSchema>;
 
 const PaginatedUsersSchema = z.object({
   success: z.boolean(),
@@ -109,6 +124,33 @@ export const apiClient = {
         credentials:'include'
       })
       return rawData
+    },
+    getProducts:async(limit:number,page:number,search:string)=>{
+      const params = new URLSearchParams({
+        page: String(page),
+        limit: String(limit),
+        search,
+      });
+      const rawData = await request<unknown>(`api/admin/products?${params.toString()}`, {
+        method: 'GET',
+        credentials: 'include',
+      });
+      return rawData;
+    },
+    editProducts:async(productId:string,productData:Partial<Product>)=>{
+      const rawData = await request<unknown>(`api/admin/products/${productId}`, {
+        method: 'PATCH',
+        body: JSON.stringify(productData),
+        credentials: 'include'
+      });
+      return rawData;
+    },
+    deleteProduct:async(productId:string)=>{
+      const rawData = await request<unknown>(`api/admin/products/${productId}`, {
+        method: 'DELETE',
+        credentials: 'include'
+      });
+      return rawData;
     }
     }
 }

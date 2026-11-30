@@ -6,8 +6,11 @@ import { useForm } from "react-hook-form";
 import { useRouter } from "next/navigation";
 import { useFormStatus } from "react-dom";
 import { Loader2 } from "lucide-react";
+import Toast from "@/app/components/Toast";
+import { useToast } from "@/app/hooks/useToast";
 const VerifyAdmin = () => {
     const route = useRouter()
+const { showToast } = useToast();
 
     const schema = z.object({
     email:z.email("Invalid email"),
@@ -30,11 +33,22 @@ const {
     const onSubmit = async (data: FormData) => {
      try {
     const response = await API.admin.verifyAdmin(data.email, data.code);
-
-    console.log("Logged in successfully", response);
-    route.push("/admin/dashboard");
+      console.log(response)
+     showToast({
+      kind:'create',
+      message:'Verify went successfully '
+    })
+   setTimeout(() => {
+     route.push("/admin/dashboard");
+   }, 3000);
   } catch (error) {
     console.error("Verification failed:", error);
+      showToast({
+    kind: "error",
+    message: error instanceof Error
+      ? error.message
+      : "Something went wrong.",
+  });
   }
   };
 
@@ -90,6 +104,7 @@ const {
          <div aria-hidden="true" className="pointer-events-none absolute z-0 bg-primary-dark opacity-40 blur-2xl w-40 h-40 top-0 right-0"></div>
             <div aria-hidden="true" className="pointer-events-none absolute z-0 bg-background opacity-60 blur-2xl w-40 h-40 bottom-0 left-0"></div>
         </section>
+        <Toast/>
         </>
      );
 }

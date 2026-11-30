@@ -6,6 +6,7 @@ import OverviewPanel from "../adminComponents/Overview";
 import UsersPanel from "../adminComponents/Users";
 import SettingsPanel from "../adminComponents/Settings";
 import AdminDashboardPanel from "../adminComponents/AdminDashboardPanel";
+import AdminProducts from "../adminComponents/AdminProducts";
 
 
 function SectionPlaceholder({ title }: { title: string }) {
@@ -39,8 +40,8 @@ export default function AdminDashboard() {
           {view === "Users" && <UsersPanel />}
           {view === "Settings" && <SettingsPanel />}
           {view === "Overview" && <OverviewPanel />}
-          {view === "Dashboard" && <AdminDashboardPanel />}
-          {view === "Products" && <SectionPlaceholder title="Products" />}
+          {view.startsWith("Dashboard") && <AdminDashboardPanel />}
+          {view === "Products" && <AdminProducts/>}
           {view === "Orders" && <SectionPlaceholder title="Orders" />}
         </motion.section>
       </AnimatePresence>

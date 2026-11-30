@@ -62,8 +62,8 @@ function resetFilters() {
         <div className="flex flex-col items-start gap-4 mt-6">
             <div className="flex items-center justify-between w-full">
                 <div className="flex items-center gap-2">
-                    <input type="text" placeholder="Search Users" value={search} onChange={(e)=>setSearch(e.target.value)} className="w-full z-[100] rounded-xl border border-border bg-foreground/70 px-4 py-3 text-sm text-text outline-none transition placeholder:text-text-lighter focus:border-primary-dark focus:ring-4 focus:ring-primary-dark/15 disabled:opacity-60" />
-                <select value={sortBy} onChange={(e)=>setSortBy(e.target.value)} className="rounded-xl border border-border bg-foreground/70 px-4 py-3 text-sm text-text outline-none"  id="">
+                    <input type="text" placeholder="Search Users" value={search} onChange={(e)=>setSearch(e.target.value)} className="w-full z-[100] rounded-xl border border-border bg-foreground/70 px-4 py-2 text-sm text-text outline-none transition placeholder:text-text-lighter focus:border-primary-dark focus:ring-4 focus:ring-primary-dark/15 disabled:opacity-60" />
+                <select value={sortBy} onChange={(e)=>setSortBy(e.target.value)} className="rounded-xl border border-border bg-foreground/70 px-4 py-2 text-sm text-text outline-none"  id="">
                 <option className="bg-foreground text-text" value="asc">A-Z</option>
                 <option className="bg-foreground text-text" value="desc">Z-A</option>
                 </select>

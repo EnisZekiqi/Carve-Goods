@@ -1,36 +1,49 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Carve Goods
 
-## Getting Started
+A full-stack e-commerce app with email OTP login, product browsing with search and filters, favorites, a shopping cart, and an admin dashboard. It was my first full-stack project, started as an experiment and built to learn how a frontend, API, and database work together.
 
-First, run the development server:
+**Backend repo:** [carvegoods-backend](https://github.com/EnisZekiqi/Carve-Goods-Backend)
+
+## Features
+
+**Shoppers**
+- Email login with a one-time code (OTP) as a second step [state if the OTP is sent by real email or simulated]
+- Product listing with search, category filter, min/max price, and sorting by name (A-Z) or price
+- All filters live in the URL query, so filtered pages can be shared and survive a refresh
+- Add products to favorites and to the cart, and move items between the two
+- Profile and credential management
+
+**Admins**
+- Add, edit, and delete products
+- View registered members
+- Update admin account details
+
+## Tech stack
+
+Next.js · TypeScript · Tailwind CSS · Framer Motion · Zustand · Zod · React Hook Form
+
+## Getting started
+
+Requires Node.js [18+] and the [backend](https://github.com/eniszekiqi/[CARVEGOODS-BACKEND-REPO]) running locally.
 
 ```bash
+git clone https://github.com/eniszekiqi/[CARVEGOODS-FRONTEND-REPO].git
+cd [CARVEGOODS-FRONTEND-REPO]
+npm install
+cp .env.example .env.local
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+```env
+NEXT_PUBLIC_API_URL=http://localhost:[BACKEND-PORT]
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## What I learned
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Building a full flow from login to checkout-style cart behavior
+- Keeping UI state in sync with URL query parameters
+- Refreshing expired access tokens automatically on 401 responses
 
-## Learn More
+## Author
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Enis Zekiqi · [Portfolio](https://eniszekiqidev.netlify.app/) · [GitHub](https://github.com/eniszekiqi) · enis_zekiqi@hotmail.com
